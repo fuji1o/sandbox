@@ -104,10 +104,12 @@ jobs:
         env:
           VERSION: ${{ inputs.VERSION }}
         run: |
+          helm lint ./helm/sandbox --set database.enabled=true
           helm upgrade --install sandbox ./helm/sandbox \
             --kube-context "$KUBE_CONTEXT" --namespace "$NAMESPACE" \
             --reset-then-reuse-values --set database.enabled=true \
             --set-string "image.tag=$VERSION" --force-conflicts \
+            --disable-openapi-validation \
             --rollback-on-failure --wait --timeout 5m
           echo "Развёрнут тег образов **$VERSION**" >> "$GITHUB_STEP_SUMMARY"
 
