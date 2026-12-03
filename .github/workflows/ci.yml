@@ -2,10 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main, lab3, lab4, lab5]
-    paths:
-      - "src/**"
-      - ".github/workflows/ci.yml"
+    branches:
+      - '**'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +12,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  queue: max
 
 jobs:
   version:
@@ -130,3 +128,15 @@ jobs:
               echo "- \`$GHCR_IMAGE:$t\`"
             done
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: [version, build]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/cd.yml
+    with:
+      VERSION: ${{ needs.version.outputs.version }}
+    secrets:
+      KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+      YC_SA_KEY: ${{ secrets.YC_SA_KEY }}

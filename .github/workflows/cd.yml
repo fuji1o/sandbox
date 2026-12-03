@@ -1,6 +1,16 @@
 name: CD
 
 on:
+  workflow_call:
+    inputs:
+      VERSION:
+        required: true
+        type: string
+    secrets:
+      KUBE_CONFIG:
+        required: true
+      YC_SA_KEY:
+        required: true
   workflow_dispatch:
     inputs:
       VERSION:
@@ -13,7 +23,7 @@ permissions:
 
 concurrency:
   group: sandbox-k8s-lab-deploy
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   deploy:
@@ -96,6 +106,7 @@ jobs:
         run: |
           helm upgrade --install sandbox ./helm/sandbox \
             --kube-context "$KUBE_CONTEXT" --namespace "$NAMESPACE" \
+            --reset-then-reuse-values --set database.enabled=true \
             --set-string "image.tag=$VERSION" --force-conflicts \
             --rollback-on-failure --wait --timeout 5m
           echo "Развёрнут тег образов **$VERSION**" >> "$GITHUB_STEP_SUMMARY"
