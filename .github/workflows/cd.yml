@@ -74,8 +74,8 @@ jobs:
           mkdir -p "$HOME/.kube"
           printf '%s\n' "$KUBE_CONFIG" > "$HOME/.kube/config"
           printf '%s\n' "$YC_SA_KEY" > "$RUNNER_TEMP/yc-sa-key.json"
-          yc config profile create default
           yc config set service-account-key "$RUNNER_TEMP/yc-sa-key.json" --profile default
+          yc config set folder-id b1gir3vpds8fojdegapn --profile default
           yc iam create-token --profile default --no-browser >/dev/null
           kubeconfig="$HOME/.kube/config"
           kubectl --kubeconfig "$kubeconfig" config view --raw -o json \
