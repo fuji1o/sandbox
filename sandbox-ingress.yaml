@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sandbox-http
+  namespace: default
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: kashapova.denisereda.ru
+    http:
+      paths:
+      - backend:
+          service:
+            name: sandbox-frontend
+            port:
+              number: 8888
+        path: /
+        pathType: Prefix
+status:
+  loadBalancer: {}
