@@ -10,7 +10,7 @@ RUN npm run build
 
 FROM node:16-alpine AS runtime
 
-RUN npm install -g http-server
+RUN npm install -g http-server@14.1.1 && npm cache clean --force
 
 WORKDIR /app
 COPY --from=builder /src/dist /app/site

@@ -1,19 +1,13 @@
 services:
   backend:
-    image: "${REGISTRY}${BACKEND_IMAGE}:${IMAGE_TAG:-latest}"
+    image: "${REGISTRY:-}${BACKEND_IMAGE:-sandbox-backend}:${IMAGE_TAG:-latest}"
     container_name: sandbox-backend
-    env_file:
-      - .env
-    networks:
-      - sandbox
-    expose:
-      - "8081"
-    # Для сборки в ходе отладки
-    # build:
-    #   context: ./src/backend
-    #   dockerfile: Dockerfile
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
     healthcheck:
-      test: curl --fail -s http://localhost:8081/products
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/products"]
       interval: 30s
       timeout: 10s
       start_period: 20s
@@ -26,39 +20,24 @@ services:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: ${DB_NAME:-postgres}
+    ports:
+      - "127.0.0.1:15432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
-    networks:
-      - sandbox
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
       interval: 10s
       timeout: 5s
       retries: 5
-    ports:
-      - "127.0.0.1:15432:5432"
 
   frontend:
-    image: "${REGISTRY}${FRONTEND_IMAGE}:${IMAGE_TAG:-latest}"
+    image: "${REGISTRY:-}${FRONTEND_IMAGE:-sandbox-frontend}:${IMAGE_TAG:-latest}"
     container_name: sandbox-frontend
-    env_file:
-      - .env
-    networks:
-      - sandbox 
+    env_file: .env
     ports:
       - "8889:8888"
-    # Для автоматизации масштабирования backend
-    # volumes:
-    #   - "/var/run/docker.sock:/tmp/docker.sock:ro"
     depends_on:
       - backend
-    # Для сборки в ходе отладки
-    # build:
-    #   context: ./src/frontend
-    #   dockerfile: Dockerfile
-
-networks:
-  sandbox:
 
 volumes:
   postgres-data:
